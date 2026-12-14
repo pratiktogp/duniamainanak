@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TumbuhCerdas — Katalog Kurasi Mainan Edukatif Anak</title>
+    <meta
+      name="description"
+      content="Katalog kurasi mainan edukatif affiliate Shopee TumbuhCerdas berdasarkan tahap usia 0+, 1+, dan 3+ serta stimulasi keterampilan anak."
+    />
+    <meta name="theme-color" content="#ffcf3f" />
+    <link rel="icon" type="image/svg+xml" href="./public/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body data-base-path=".">
+    <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+    <header id="site-header"></header>
+
+    <main id="main-content">
+      <section id="hero-section" aria-label="Pengenalan TumbuhCerdas dan pilihan usia"></section>
+
+      <div id="api-error-slot" class="container section--compact" hidden></div>
+
+      <section id="home-banner-slot" class="section section--compact" hidden aria-label="Sorotan katalog"></section>
+
+      <section id="katalog-pilihan" class="section section--catalog-surface" aria-labelledby="featured-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-header__copy">
+              <span class="section-kicker">Katalog Pilihan</span>
+              <h2 class="section-title" id="featured-heading">Kurasi Mainan Edukatif Terbaru</h2>
+              <p class="section-subtitle">
+                Setiap kartu produk dilengkapi badge usia pastel, fokus keterampilan, dan tautan langsung ke Shopee.
+              </p>
+            </div>
+            <a class="btn-pill btn-pill--secondary" id="home-view-all-catalog" href="./src/pages/catalog.html">
+              Lihat Semua Katalog &rarr;
+            </a>
+          </div>
+
+          <div id="featured-products-slot"></div>
+        </div>
+      </section>
+
+      <section id="cara-kurasi" class="section section--white-surface" aria-labelledby="pillars-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-header__copy">
+              <span class="section-kicker">Struktur Kurasi</span>
+              <h2 class="section-title" id="pillars-heading">Mengapa Memilih Lewat TumbuhCerdas?</h2>
+              <p class="section-subtitle">
+                Dirancang agar orang tua tidak bingung menghadapi ribuan pilihan mainan di marketplace.
+              </p>
+            </div>
+          </div>
+
+          <div class="pillars-grid">
+            <article class="pillar-card">
+              <span class="pillar-card__step pillar-card__step--0">0+</span>
+              <h3 class="pillar-card__title">Dikelompokkan Sesuai Tahap Usia</h3>
+              <p class="pillar-card__text">
+                Pembagian blok usia bertingkat 0+, 1+, dan 3+ memudahkan orang tua menyaring mainan yang aman sekaligus relevan.
+              </p>
+            </article>
+
+            <article class="pillar-card">
+              <span class="pillar-card__step pillar-card__step--1">1+</span>
+              <h3 class="pillar-card__title">Dipetakan ke Stimulasi Keterampilan</h3>
+              <p class="pillar-card__text">
+                Setiap item terhubung dengan relasi keterampilan (<code>PRODUCT_SKILLS</code> &amp; <code>SKILLS</code>) seperti motorik, sensorik, atau logika.
+              </p>
+            </article>
+
+            <article class="pillar-card">
+              <span class="pillar-card__step pillar-card__step--3">3+</span>
+              <h3 class="pillar-card__title">Dikelola Terpusat di Google Spreadsheet</h3>
+              <p class="pillar-card__text">
+                Arsitektur statis nol dependensi dengan 8 sheet terstruktur agar pembaruan katalog cepat, ringan, dan transparan.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--catalog-surface" aria-labelledby="taxonomy-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-header__copy">
+              <span class="section-kicker">Kategori &amp; Stimulasi</span>
+              <h2 class="section-title" id="taxonomy-heading">Jelajahi Berdasarkan Kategori &amp; Keterampilan</h2>
+              <p class="section-subtitle">
+                Tersinkronisasi langsung dengan sheet <code>CATEGORIES</code> dan <code>SKILLS</code>.
+              </p>
+            </div>
+          </div>
+
+          <div id="taxonomy-preview-slot"></div>
+        </div>
+      </section>
+
+      <section class="section section--white-surface" aria-labelledby="articles-heading">
+        <div class="container">
+          <div class="section-header">
+            <div class="section-header__copy">
+              <span class="section-kicker">Panduan Orang Tua</span>
+              <h2 class="section-title" id="articles-heading">Catatan Tumbuh Kembang &amp; Bermain</h2>
+              <p class="section-subtitle">
+                Artikel ringkas pendamping bermain dari sheet <code>ARTICLES</code>.
+              </p>
+            </div>
+          </div>
+
+          <div id="articles-preview-slot"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script type="module" src="./src/scripts/main.js"></script>
+  </body>
+</html>

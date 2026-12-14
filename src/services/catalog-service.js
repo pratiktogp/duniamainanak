@@ -1,0 +1,202 @@
+/**
+ * Service katalog: menggabungkan state awal & hasil fetch Apps Script,
+ * melakukan relasi PRODUCTS <-> CATEGORIES <-> AGE_GROUPS <-> PRODUCT_SKILLS <-> SKILLS,
+ * serta menyediakan utilitas pencarian, filter, pengurutan, dan format mata uang.
+ */
+
+import { INITIAL_DATASET } from '../data/initial-state.js';
+import { fetchSpreadsheetDataset } from './api-client.js';
+
+let cachedStore = null;
+
+function buildRelationalDataset(dataset) {
+  const categories = [...(dataset.categories || [])]
+    .filter((item) => item.is_active !== false && item.category_id)
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  const ageGroupsSource =
+    dataset.ageGroups && dataset.ageGroups.length > 0
+      ? dataset.ageGroups
+      : INITIAL_DATASET.ageGroups;
+
+  const ageGroups = [...ageGroupsSource]
+    .filter((item) => item.is_active !== false)
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  const skills = [...(dataset.skills || [])]
+    .filter((item) => item.is_active !== false && item.skill_id)
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  const categoryMap = new Map(categories.map((c) => [c.category_id, c]));
+  const ageGroupMap = new Map(ageGroups.map((a) => [a.age_group_id, a]));
+  const skillMap = new Map(skills.map((s) => [s.skill_id, s]));
+
+  // Mapping relasi banyak-ke-banyak PRODUCT_SKILLS
+  const skillsByProductId = new Map();
+  for (const rel of dataset.productSkills || []) {
+    if (!rel.product_id || !rel.skill_id) continue;
+    const skillObj = skillMap.get(rel.skill_id);
+    if (!skillObj) continue;
+    if (!skillsByProductId.has(rel.product_id)) {
+      skillsByProductId.set(rel.product_id, []);
+    }
+    skillsByProductId.get(rel.product_id).push(skillObj);
+  }
+
+  const products = [...(dataset.products || [])]
+    .filter((p) => p.is_active !== false && p.product_id && p.title)
+    .map((product) => ({
+      ...product,
+      category: categoryMap.get(product.category_id) || null,
+      ageGroup: ageGroupMap.get(product.age_group_id) || null,
+      skills: skillsByProductId.get(product.product_id) || [],
+    }))
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  const articles = [...(dataset.articles || [])]
+    .filter((a) => a.is_published !== false && a.article_id && a.title)
+    .map((article) => ({
+      ...article,
+      ageGroup: ageGroupMap.get(article.age_group_id) || null,
+      category: categoryMap.get(article.category_id) || null,
+    }));
+
+  const banners = [...(dataset.banners || [])]
+    .filter((b) => b.is_active !== false && b.banner_id && b.title)
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  const settings = {
+    ...INITIAL_DATASET.settings,
+    ...(dataset.settings || {}),
+  };
+
+  return {
+    products,
+    categories,
+    ageGroups,
+    skills,
+    productSkills: dataset.productSkills || [],
+    articles,
+    banners,
+    settings,
+  };
+}
+
+export async function loadCatalogData(options = {}) {
+  if (cachedStore && !options.forceRefresh) {
+    return cachedStore;
+  }
+
+  const result = await fetchSpreadsheetDataset(options);
+  const rawDataset = result.data || INITIAL_DATASET;
+  const dataset = buildRelationalDataset(rawDataset);
+
+  cachedStore = {
+    connectionStatus: result.status,
+    source: result.source,
+    updatedAt: result.updatedAt || null,
+    error: result.error || null,
+    ...dataset,
+  };
+
+  return cachedStore;
+}
+
+export function filterAndSortProducts(products = [], filters = {}) {
+  const query = String(filters.q || '').trim().toLowerCase();
+  const ageSlug = String(filters.age || '').trim().toLowerCase();
+  const categorySlug = String(filters.category || '').trim().toLowerCase();
+  const skillSlug = String(filters.skill || '').trim().toLowerCase();
+  const sortBy = String(filters.sort || 'featured').trim().toLowerCase();
+
+  let list = products.filter((product) => {
+    if (ageSlug) {
+      const ag = product.ageGroup;
+      const matchesAge =
+        ag &&
+        (ag.slug.toLowerCase() === ageSlug ||
+          ag.code.toLowerCase() === ageSlug ||
+          ag.age_group_id.toLowerCase() === ageSlug);
+      if (!matchesAge) return false;
+    }
+
+    if (categorySlug) {
+      const cat = product.category;
+      const matchesCat =
+        cat &&
+        (cat.slug.toLowerCase() === categorySlug ||
+          cat.category_id.toLowerCase() === categorySlug);
+      if (!matchesCat) return false;
+    }
+
+    if (skillSlug) {
+      const matchesSkill = (product.skills || []).some(
+        (s) =>
+          s.slug.toLowerCase() === skillSlug ||
+          s.skill_id.toLowerCase() === skillSlug
+      );
+      if (!matchesSkill) return false;
+    }
+
+    if (query) {
+      const searchable = [
+        product.title,
+        product.short_description,
+        product.merchant_name,
+        product.category?.name,
+        product.ageGroup?.label,
+        product.ageGroup?.code,
+        ...(product.skills || []).map((s) => s.name),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      if (!searchable.includes(query)) return false;
+    }
+
+    return true;
+  });
+
+  list = [...list];
+  switch (sortBy) {
+    case 'price-asc':
+      list.sort((a, b) => (a.price || 0) - (b.price || 0));
+      break;
+    case 'price-desc':
+      list.sort((a, b) => (b.price || 0) - (a.price || 0));
+      break;
+    case 'rating-desc':
+      list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      break;
+    case 'newest':
+      list.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+      break;
+    case 'featured':
+    default:
+      list.sort((a, b) => {
+        if (a.is_featured !== b.is_featured) return a.is_featured ? -1 : 1;
+        return a.sort_order - b.sort_order;
+      });
+      break;
+  }
+
+  return list;
+}
+
+export function formatRupiah(amount) {
+  if (!Number.isFinite(amount) || amount <= 0) return 'Cek harga di Shopee';
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function escapeHtml(str = '') {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}

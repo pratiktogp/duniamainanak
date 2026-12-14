@@ -1,10 +1,9 @@
 /**
- * Service katalog: menggabungkan state awal & hasil fetch Apps Script,
- * melakukan relasi PRODUCTS <-> CATEGORIES <-> AGE_GROUPS <-> PRODUCT_SKILLS <-> SKILLS,
- * serta menyediakan utilitas pencarian, filter, pengurutan, dan format mata uang.
+ * Service katalog: menggabungkan hasil data & relasi produk, kategori, usia,
+ * keterampilan, artikel, banner, serta utilitas pencarian, filter, dan pengurutan.
  */
 
-import { INITIAL_DATASET } from '../data/initial-state.js';
+import { HERO_AGE_TIERS, INITIAL_DATASET } from '../data/initial-state.js';
 import { fetchSpreadsheetDataset } from './api-client.js';
 
 let cachedStore = null;
@@ -14,13 +13,8 @@ function buildRelationalDataset(dataset) {
     .filter((item) => item.is_active !== false && item.category_id)
     .sort((a, b) => a.sort_order - b.sort_order);
 
-  const ageGroupsSource =
-    dataset.ageGroups && dataset.ageGroups.length > 0
-      ? dataset.ageGroups
-      : INITIAL_DATASET.ageGroups;
-
-  const ageGroups = [...ageGroupsSource]
-    .filter((item) => item.is_active !== false)
+  const ageGroups = [...(dataset.ageGroups || [])]
+    .filter((item) => item.is_active !== false && item.age_group_id)
     .sort((a, b) => a.sort_order - b.sort_order);
 
   const skills = [...(dataset.skills || [])]
@@ -31,7 +25,6 @@ function buildRelationalDataset(dataset) {
   const ageGroupMap = new Map(ageGroups.map((a) => [a.age_group_id, a]));
   const skillMap = new Map(skills.map((s) => [s.skill_id, s]));
 
-  // Mapping relasi banyak-ke-banyak PRODUCT_SKILLS
   const skillsByProductId = new Map();
   for (const rel of dataset.productSkills || []) {
     if (!rel.product_id || !rel.skill_id) continue;
@@ -53,13 +46,47 @@ function buildRelationalDataset(dataset) {
     }))
     .sort((a, b) => a.sort_order - b.sort_order);
 
+  // Hitung jumlah produk per kategori & per blok usia bertingkat (0+, 1+, 3+)
+  const productCountByCategory = new Map();
+  const productCountByTier = new Map();
+
+  for (const product of products) {
+    if (product.category_id) {
+      productCountByCategory.set(
+        product.category_id,
+        (productCountByCategory.get(product.category_id) || 0) + 1
+      );
+    }
+    const tierSlug = product.ageGroup?.tier_slug;
+    if (tierSlug) {
+      productCountByTier.set(tierSlug, (productCountByTier.get(tierSlug) || 0) + 1);
+    }
+  }
+
+  const enrichedCategories = categories.map((cat) => ({
+    ...cat,
+    product_count: productCountByCategory.get(cat.category_id) || 0,
+  }));
+
+  const ageTiers = HERO_AGE_TIERS.map((tier) => ({
+    ...tier,
+    product_count: productCountByTier.get(tier.slug) || 0,
+    groups: ageGroups.filter((ag) => ag.tier_slug === tier.slug),
+  }));
+
   const articles = [...(dataset.articles || [])]
     .filter((a) => a.is_published !== false && a.article_id && a.title)
     .map((article) => ({
       ...article,
       ageGroup: ageGroupMap.get(article.age_group_id) || null,
-      category: categoryMap.get(article.category_id) || null,
-    }));
+      category:
+        categoryMap.get(article.category_id) ||
+        categories.find(
+          (c) => c.name.toLowerCase() === String(article.category_name || '').toLowerCase()
+        ) ||
+        null,
+    }))
+    .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
 
   const banners = [...(dataset.banners || [])]
     .filter((b) => b.is_active !== false && b.banner_id && b.title)
@@ -72,8 +99,9 @@ function buildRelationalDataset(dataset) {
 
   return {
     products,
-    categories,
+    categories: enrichedCategories,
     ageGroups,
+    ageTiers,
     skills,
     productSkills: dataset.productSkills || [],
     articles,
@@ -95,7 +123,7 @@ export async function loadCatalogData(options = {}) {
     connectionStatus: result.status,
     source: result.source,
     updatedAt: result.updatedAt || null,
-    error: result.error || null,
+    error: result.data ? null : result.error,
     ...dataset,
   };
 
@@ -104,19 +132,21 @@ export async function loadCatalogData(options = {}) {
 
 export function filterAndSortProducts(products = [], filters = {}) {
   const query = String(filters.q || '').trim().toLowerCase();
-  const ageSlug = String(filters.age || '').trim().toLowerCase();
+  const ageParam = String(filters.age || '').trim().toLowerCase();
   const categorySlug = String(filters.category || '').trim().toLowerCase();
   const skillSlug = String(filters.skill || '').trim().toLowerCase();
   const sortBy = String(filters.sort || 'featured').trim().toLowerCase();
 
   let list = products.filter((product) => {
-    if (ageSlug) {
+    if (ageParam) {
       const ag = product.ageGroup;
       const matchesAge =
         ag &&
-        (ag.slug.toLowerCase() === ageSlug ||
-          ag.code.toLowerCase() === ageSlug ||
-          ag.age_group_id.toLowerCase() === ageSlug);
+        (ag.tier_slug.toLowerCase() === ageParam ||
+          ag.tier_code.toLowerCase() === ageParam ||
+          ag.slug.toLowerCase() === ageParam ||
+          ag.code.toLowerCase() === ageParam ||
+          ag.age_group_id.toLowerCase() === ageParam);
       if (!matchesAge) return false;
     }
 
@@ -142,10 +172,11 @@ export function filterAndSortProducts(products = [], filters = {}) {
       const searchable = [
         product.title,
         product.short_description,
+        product.price_note,
         product.merchant_name,
         product.category?.name,
         product.ageGroup?.label,
-        product.ageGroup?.code,
+        product.ageGroup?.tier_code,
         ...(product.skills || []).map((s) => s.name),
       ]
         .filter(Boolean)
@@ -160,16 +191,13 @@ export function filterAndSortProducts(products = [], filters = {}) {
   list = [...list];
   switch (sortBy) {
     case 'price-asc':
-      list.sort((a, b) => (a.price || 0) - (b.price || 0));
+      list.sort((a, b) => (a.price || Number.MAX_SAFE_INTEGER) - (b.price || Number.MAX_SAFE_INTEGER));
       break;
     case 'price-desc':
       list.sort((a, b) => (b.price || 0) - (a.price || 0));
       break;
-    case 'rating-desc':
-      list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-      break;
-    case 'newest':
-      list.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
+    case 'name-asc':
+      list.sort((a, b) => a.title.localeCompare(b.title, 'id'));
       break;
     case 'featured':
     default:
@@ -190,6 +218,17 @@ export function formatRupiah(amount) {
     currency: 'IDR',
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export function formatDateId(dateStr = '') {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
 }
 
 export function escapeHtml(str = '') {

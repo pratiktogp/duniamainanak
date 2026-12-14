@@ -1,13 +1,6 @@
 /**
- * Definisi skema & fungsi normalisasi untuk 8 sheet Google Spreadsheet TumbuhCerdas:
- * 1. PRODUCTS
- * 2. CATEGORIES
- * 3. AGE_GROUPS
- * 4. SKILLS
- * 5. PRODUCT_SKILLS
- * 6. ARTICLES
- * 7. BANNERS
- * 8. SETTINGS
+ * Definisi skema & fungsi normalisasi untuk 8 sheet sumber data TumbuhCerdas.
+ * Mendukung nama kolom aktual berbahasa Indonesia maupun alias bahasa Inggris.
  */
 
 function toStringSafe(value, fallback = '') {
@@ -27,111 +20,205 @@ function toBooleanSafe(value, fallback = false) {
   if (typeof value === 'number') return value === 1;
   if (typeof value === 'string') {
     const lower = value.trim().toLowerCase();
-    if (['true', '1', 'yes', 'ya', 'aktif', 'active'].includes(lower)) return true;
-    if (['false', '0', 'no', 'tidak', 'nonaktif', 'inactive'].includes(lower)) return false;
+    if (['true', '1', 'yes', 'ya', 'aktif', 'active', 'publish', 'published'].includes(lower)) {
+      return true;
+    }
+    if (['false', '0', 'no', 'tidak', 'nonaktif', 'inactive', 'draft'].includes(lower)) {
+      return false;
+    }
   }
   return fallback;
 }
 
+function toSlug(text = '') {
+  return String(text)
+    .trim()
+    .toLowerCase()
+    .replace(/[–—]/g, '-')
+    .replace(/[^a-z0-9+]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Validasi URL HTTP/HTTPS yang layak pakai.
+ * Placeholder seperti "[link removed]" otomatis dianggap kosong.
+ */
+export function normalizeUrl(value) {
+  const str = toStringSafe(value);
+  if (!str || str.toLowerCase() === '[link removed]') return '';
+  if (str.startsWith('/') || str.startsWith('#')) return str;
+  try {
+    const parsed = new URL(str);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Mengekstrak estimasi harga numerik terendah dari teks kisaran seperti
+ * "Kisaran Rp35.000 - Rp55.000" agar fitur pengurutan harga tetap bekerja.
+ */
+function parsePriceFromNote(note = '') {
+  const match = String(note).match(/(\d[\d.,]*)/);
+  if (!match) return 0;
+  const digits = match[1].replace(/[^\d]/g, '');
+  const parsed = Number(digits);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+export function deriveAgeTier(minMonths = 0, codeHint = '') {
+  const hint = String(codeHint).trim().toLowerCase();
+  if (hint === '0+' || hint === '0-plus') return { code: '0+', slug: '0-plus', badgeBg: '#e2f3ea' };
+  if (hint === '1+' || hint === '1-plus') return { code: '1+', slug: '1-plus', badgeBg: '#fff3cc' };
+  if (hint === '3+' || hint === '3-plus') return { code: '3+', slug: '3-plus', badgeBg: '#e4ebff' };
+
+  if (minMonths < 12) return { code: '0+', slug: '0-plus', badgeBg: '#e2f3ea' };
+  if (minMonths < 36) return { code: '1+', slug: '1-plus', badgeBg: '#fff3cc' };
+  return { code: '3+', slug: '3-plus', badgeBg: '#e4ebff' };
+}
+
+function isPublishedStatus(rawStatus, explicitActive) {
+  if (explicitActive !== undefined && explicitActive !== '') {
+    return toBooleanSafe(explicitActive, false);
+  }
+  const status = toStringSafe(rawStatus, 'publish').toLowerCase();
+  return ['publish', 'published', 'active', 'aktif', 'true', '1'].includes(status);
+}
+
 export function normalizeProduct(raw = {}) {
-  const status = toStringSafe(raw.status, 'active').toLowerCase();
+  const priceNote = toStringSafe(raw.harga_catatan || raw.price_note);
+  const rawPrice = toNumberSafe(raw.price ?? raw.harga, 0);
+  const numericPrice = rawPrice > 0 ? rawPrice : parsePriceFromNote(priceNote);
+  const status = toStringSafe(raw.status, 'publish').toLowerCase();
+
   return {
     product_id: toStringSafe(raw.product_id || raw.id),
-    slug: toStringSafe(raw.slug),
-    title: toStringSafe(raw.title || raw.name),
-    short_description: toStringSafe(raw.short_description || raw.description),
-    category_id: toStringSafe(raw.category_id),
-    age_group_id: toStringSafe(raw.age_group_id),
-    price: toNumberSafe(raw.price, 0),
+    slug: toStringSafe(raw.slug) || toSlug(raw.nama || raw.title),
+    title: toStringSafe(raw.nama || raw.title || raw.name),
+    short_description: toStringSafe(raw.deskripsi || raw.short_description || raw.description),
+    category_id: toStringSafe(raw.kategori_id || raw.category_id),
+    age_group_id: toStringSafe(raw.age_id || raw.age_group_id),
+    price: numericPrice,
+    price_note: priceNote,
     original_price: toNumberSafe(raw.original_price, 0),
-    image_url: toStringSafe(raw.image_url),
-    affiliate_url: toStringSafe(raw.affiliate_url || raw.shopee_url),
+    image_url: normalizeUrl(raw.image_url || raw.gambar_url),
+    affiliate_url: normalizeUrl(raw.shopee_url || raw.affiliate_url),
     merchant_name: toStringSafe(raw.merchant_name || raw.shop_name),
     rating: toNumberSafe(raw.rating, 0),
     badge_label: toStringSafe(raw.badge_label),
-    is_featured: toBooleanSafe(raw.is_featured, false),
-    is_active: toBooleanSafe(raw.is_active, status === 'active' || status === 'published'),
-    sort_order: toNumberSafe(raw.sort_order, 999),
+    is_featured: toBooleanSafe(raw.featured ?? raw.is_featured, false),
+    status,
+    is_active: isPublishedStatus(status, raw.is_active),
+    sort_order: toNumberSafe(raw.urutan ?? raw.sort_order, 999),
     updated_at: toStringSafe(raw.updated_at),
   };
 }
 
 export function normalizeCategory(raw = {}) {
+  const name = toStringSafe(raw.nama_kategori || raw.name);
+  const status = toStringSafe(raw.status, 'publish').toLowerCase();
   return {
-    category_id: toStringSafe(raw.category_id || raw.id),
-    slug: toStringSafe(raw.slug),
-    name: toStringSafe(raw.name),
-    description: toStringSafe(raw.description),
+    category_id: toStringSafe(raw.category_id || raw.kategori_id || raw.id),
+    slug: toStringSafe(raw.slug) || toSlug(name),
+    name,
+    description: toStringSafe(raw.deskripsi || raw.description),
     icon: toStringSafe(raw.icon),
-    sort_order: toNumberSafe(raw.sort_order, 999),
-    is_active: toBooleanSafe(raw.is_active, true),
+    image_url: normalizeUrl(raw.image_url),
+    status,
+    sort_order: toNumberSafe(raw.urutan ?? raw.sort_order, 999),
+    is_active: isPublishedStatus(status, raw.is_active),
   };
 }
 
 export function normalizeAgeGroup(raw = {}) {
-  return {
-    age_group_id: toStringSafe(raw.age_group_id || raw.id),
-    code: toStringSafe(raw.code),
-    slug: toStringSafe(raw.slug),
-    label: toStringSafe(raw.label),
-    age_range: toStringSafe(raw.age_range),
-    focus: toStringSafe(raw.focus),
-    description: toStringSafe(raw.description),
-    badge_bg: toStringSafe(raw.badge_bg),
-    min_months: toNumberSafe(raw.min_months, 0),
-    max_months: raw.max_months === '' || raw.max_months === null || raw.max_months === undefined
+  const label = toStringSafe(raw.nama_usia || raw.label);
+  const minMonths = toNumberSafe(raw.usia_min ?? raw.min_months, 0);
+  const maxMonthsRaw = raw.usia_max ?? raw.max_months;
+  const maxMonths =
+    maxMonthsRaw === '' || maxMonthsRaw === null || maxMonthsRaw === undefined
       ? null
-      : toNumberSafe(raw.max_months, 0),
-    sort_order: toNumberSafe(raw.sort_order, 999),
-    is_active: toBooleanSafe(raw.is_active, true),
+      : toNumberSafe(maxMonthsRaw, 0);
+
+  const tier = deriveAgeTier(minMonths, raw.code);
+  const status = toStringSafe(raw.status, 'publish').toLowerCase();
+
+  return {
+    age_group_id: toStringSafe(raw.age_id || raw.age_group_id || raw.id),
+    code: toStringSafe(raw.code) || tier.code,
+    tier_code: tier.code,
+    tier_slug: tier.slug,
+    slug: toStringSafe(raw.slug) || toSlug(label || tier.slug),
+    label,
+    age_range: toStringSafe(raw.age_range) || label,
+    focus: toStringSafe(raw.focus),
+    description: toStringSafe(raw.deskripsi || raw.description),
+    badge_bg: toStringSafe(raw.badge_bg) || tier.badgeBg,
+    min_months: minMonths,
+    max_months: maxMonths,
+    status,
+    sort_order: toNumberSafe(raw.urutan ?? raw.sort_order, 999),
+    is_active: isPublishedStatus(status, raw.is_active),
   };
 }
 
 export function normalizeSkill(raw = {}) {
+  const name = toStringSafe(raw.nama_skill || raw.name);
+  const status = toStringSafe(raw.status, 'publish').toLowerCase();
   return {
     skill_id: toStringSafe(raw.skill_id || raw.id),
-    slug: toStringSafe(raw.slug),
-    name: toStringSafe(raw.name),
-    description: toStringSafe(raw.description),
-    sort_order: toNumberSafe(raw.sort_order, 999),
-    is_active: toBooleanSafe(raw.is_active, true),
+    slug: toStringSafe(raw.slug) || toSlug(name),
+    name,
+    description: toStringSafe(raw.deskripsi || raw.description),
+    icon: toStringSafe(raw.icon),
+    status,
+    sort_order: toNumberSafe(raw.urutan ?? raw.sort_order, 999),
+    is_active: isPublishedStatus(status, raw.is_active),
   };
 }
 
 export function normalizeProductSkill(raw = {}) {
   return {
+    id: toStringSafe(raw.id),
     product_id: toStringSafe(raw.product_id),
     skill_id: toStringSafe(raw.skill_id),
   };
 }
 
 export function normalizeArticle(raw = {}) {
+  const title = toStringSafe(raw.judul || raw.title);
+  const status = toStringSafe(raw.status, 'publish').toLowerCase();
   return {
     article_id: toStringSafe(raw.article_id || raw.id),
-    slug: toStringSafe(raw.slug),
-    title: toStringSafe(raw.title),
+    slug: toStringSafe(raw.slug) || toSlug(title),
+    title,
     excerpt: toStringSafe(raw.excerpt),
-    age_group_id: toStringSafe(raw.age_group_id),
-    category_id: toStringSafe(raw.category_id),
-    cover_image_url: toStringSafe(raw.cover_image_url),
-    article_url: toStringSafe(raw.article_url),
+    content: toStringSafe(raw.content),
+    age_group_id: toStringSafe(raw.age_id || raw.age_group_id),
+    category_id: toStringSafe(raw.category_id || raw.kategori_id),
+    category_name: toStringSafe(raw.kategori || raw.category_name),
+    cover_image_url: normalizeUrl(raw.image_url || raw.cover_image_url),
+    article_url: normalizeUrl(raw.article_url),
     read_time_minutes: toNumberSafe(raw.read_time_minutes, 0),
     published_at: toStringSafe(raw.published_at),
-    is_published: toBooleanSafe(raw.is_published, true),
+    status,
+    is_published: isPublishedStatus(status, raw.is_published),
   };
 }
 
 export function normalizeBanner(raw = {}) {
+  const status = toStringSafe(raw.status, 'publish').toLowerCase();
   return {
     banner_id: toStringSafe(raw.banner_id || raw.id),
-    placement: toStringSafe(raw.placement, 'home_top'),
-    title: toStringSafe(raw.title),
-    subtitle: toStringSafe(raw.subtitle),
-    cta_label: toStringSafe(raw.cta_label),
-    cta_url: toStringSafe(raw.cta_url),
-    image_url: toStringSafe(raw.image_url),
-    sort_order: toNumberSafe(raw.sort_order, 999),
-    is_active: toBooleanSafe(raw.is_active, true),
+    placement: toStringSafe(raw.posisi || raw.placement, 'home_top'),
+    title: toStringSafe(raw.judul || raw.title),
+    subtitle: toStringSafe(raw.subtitle || raw.deskripsi),
+    cta_label: toStringSafe(raw.cta_label, 'Lihat Kurasi'),
+    cta_url: normalizeUrl(raw.link || raw.cta_url),
+    image_url: normalizeUrl(raw.gambar_url || raw.image_url),
+    status,
+    sort_order: toNumberSafe(raw.urutan ?? raw.sort_order, 999),
+    is_active: isPublishedStatus(status, raw.is_active),
   };
 }
 
@@ -141,9 +228,9 @@ export function normalizeSettings(rawRows = []) {
   }
   const map = {};
   for (const row of rawRows || []) {
-    const key = toStringSafe(row.setting_key || row.key);
+    const key = toStringSafe(row.key || row.setting_key);
     if (key) {
-      map[key] = toStringSafe(row.setting_value ?? row.value);
+      map[key] = toStringSafe(row.value ?? row.setting_value);
     }
   }
   return map;

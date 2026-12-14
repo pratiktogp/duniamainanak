@@ -4,7 +4,6 @@
  * pengurutan, dan sinkronisasi URL query string.
  */
 
-import { APP_CONFIG } from '../config/app-config.js';
 import {
   escapeHtml,
   filterAndSortProducts,
@@ -23,7 +22,7 @@ export async function initCatalogPage() {
   const errorEl = document.getElementById('catalog-error-slot');
   const filterBarEl = document.getElementById('catalog-filter-bar');
   const countEl = document.getElementById('catalog-result-count');
-  const statusEl = document.getElementById('catalog-connection-status');
+  const summaryEl = document.getElementById('catalog-hero-summary');
   const productsSlotEl = document.getElementById('catalog-products-slot');
   const footerEl = document.getElementById('site-footer');
 
@@ -32,17 +31,16 @@ export async function initCatalogPage() {
 
   renderNavbar(headerEl, {
     activePage: 'catalog',
-    siteName: store.settings.site_name,
+    siteName: store.settings.site_title || store.settings.site_name,
   });
 
   renderErrorNotice(errorEl, store.error);
 
-  if (statusEl) {
-    const statusLabel =
-      store.connectionStatus === 'connected'
-        ? 'Terhubung ke Apps Script'
-        : `Mode Kerangka (ENABLE_API_FETCH: ${APP_CONFIG.ENABLE_API_FETCH ? 'true' : 'false'})`;
-    statusEl.textContent = statusLabel;
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <span class="status-pill">${store.products.length} Produk Terkurasi</span>
+      <span class="status-pill">${store.categories.length} Kategori</span>
+    `;
   }
 
   function updateView() {
@@ -51,7 +49,7 @@ export async function initCatalogPage() {
     const filtered = filterAndSortProducts(store.products, filters);
 
     renderFilterBar(filterBarEl, {
-      ageGroups: store.ageGroups,
+      ageTiers: store.ageTiers,
       categories: store.categories,
       skills: store.skills,
       filters,
@@ -66,15 +64,29 @@ export async function initCatalogPage() {
     });
 
     if (countEl) {
-      const activeAgeObj = store.ageGroups.find(
+      const activeTier = store.ageTiers.find(
         (ag) =>
           ag.slug.toLowerCase() === filters.age.toLowerCase() ||
           ag.code.toLowerCase() === filters.age.toLowerCase()
       );
-      const ageSuffix = activeAgeObj
-        ? ` untuk <strong>Usia ${escapeHtml(activeAgeObj.code)}</strong>`
-        : '';
-      countEl.innerHTML = `Menampilkan <strong>${filtered.length}</strong> produk${ageSuffix}`;
+      const activeGroup = store.ageGroups.find(
+        (ag) =>
+          ag.slug.toLowerCase() === filters.age.toLowerCase() ||
+          ag.age_group_id.toLowerCase() === filters.age.toLowerCase()
+      );
+      const activeCategory = store.categories.find(
+        (c) =>
+          c.slug.toLowerCase() === filters.category.toLowerCase() ||
+          c.category_id.toLowerCase() === filters.category.toLowerCase()
+      );
+
+      const parts = [];
+      if (activeTier) parts.push(`Usia ${escapeHtml(activeTier.code)}`);
+      else if (activeGroup) parts.push(`Usia ${escapeHtml(activeGroup.label)}`);
+      if (activeCategory) parts.push(escapeHtml(activeCategory.name));
+
+      const suffix = parts.length > 0 ? ` untuk <strong>${parts.join(' &middot; ')}</strong>` : '';
+      countEl.innerHTML = `Menampilkan <strong>${filtered.length}</strong> produk${suffix}`;
     }
 
     if (!productsSlotEl) return;
@@ -88,8 +100,7 @@ export async function initCatalogPage() {
     productsSlotEl.className = '';
     const hasProductsInSource = store.products.length > 0;
     renderEmptyState(productsSlotEl, {
-      variant: hasProductsInSource ? 'no-filter-match' : 'catalog-ready',
-      connectionStatus: store.connectionStatus,
+      variant: hasProductsInSource ? 'no-filter-match' : 'catalog-empty',
       showCatalogAction: false,
       onResetFilters: () => {
         filters = { q: '', age: '', category: '', skill: '', sort: 'featured' };

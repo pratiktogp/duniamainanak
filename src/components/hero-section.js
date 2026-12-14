@@ -9,12 +9,13 @@ export function renderHeroSection(container, options = {}) {
   if (!container) return;
 
   const settings = options.settings || {};
-  const ageGroups = (options.ageGroups || []).slice(0, 3);
+  const ageTiers = (options.ageTiers || options.ageGroups || []).slice(0, 3);
   const catalogUrl = buildCatalogUrl();
 
   const subtitle =
     settings.hero_subtitle ||
-    'Kurasi mainan edukatif Shopee yang dikelompokkan berdasarkan tahap usia dan stimulasi tumbuh kembang anak agar orang tua lebih tenang memilih.';
+    settings.site_tagline ||
+    'Kurasi mainan dan perlengkapan edukasi anak yang dikelompokkan berdasarkan tahap usia dan stimulasi keterampilan agar orang tua lebih tenang memilih.';
 
   const stepClasses = [
     'age-tier-block--step-1',
@@ -22,10 +23,15 @@ export function renderHeroSection(container, options = {}) {
     'age-tier-block--step-3',
   ];
 
-  const blocksMarkup = ageGroups
+  const blocksMarkup = ageTiers
     .map((age, index) => {
       const stepClass = stepClasses[index] || 'age-tier-block--step-3';
       const href = buildCatalogUrl({ age: age.slug || age.code });
+      const countText =
+        typeof age.product_count === 'number' && age.product_count > 0
+          ? `${age.product_count} Produk`
+          : `Usia ${age.code}`;
+
       return `
         <a
           class="age-tier-block ${stepClass}"
@@ -49,7 +55,7 @@ export function renderHeroSection(container, options = {}) {
           </div>
 
           <span class="age-tier-block__cta">
-            <span>Pilih Usia ${escapeHtml(age.code)}</span>
+            <span>${escapeHtml(countText)}</span>
             <span aria-hidden="true">&rarr;</span>
           </span>
         </a>
@@ -83,7 +89,7 @@ export function renderHeroSection(container, options = {}) {
             </li>
             <li class="hero__trust-item">
               <span class="hero__trust-dot" aria-hidden="true"></span>
-              <span>Tautan Langsung ke Shopee</span>
+              <span>Kurasi Aman &amp; Sesuai Stimulasi</span>
             </li>
           </ul>
         </div>

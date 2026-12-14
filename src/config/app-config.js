@@ -1,10 +1,5 @@
 /**
  * Konfigurasi utama aplikasi katalog affiliate Shopee "TumbuhCerdas".
- *
- * Catatan Integrasi:
- * - Saat ini integrasi Google Apps Script masih berupa kerangka (ENABLE_API_FETCH: false).
- * - Ketika endpoint Web App Google Apps Script sudah siap, isi APPS_SCRIPT_URL
- *   dan ubah ENABLE_API_FETCH menjadi true.
  */
 
 export const SPREADSHEET_ID = '1UNm53JtwjMSrK1V3XSwQ0M3HL_y8Z6gmaf3olTB_MaQ';
@@ -25,14 +20,15 @@ export const SHEET_NAMES = Object.freeze({
 
 export const APP_CONFIG = Object.freeze({
   SITE_NAME: 'TumbuhCerdas',
-  SITE_TAGLINE: 'Kurasi Mainan Edukatif & Perlengkapan Tumbuh Kembang Anak',
+  SITE_TAGLINE: 'Kurasi Mainan & Perlengkapan Edukasi Anak Terpercaya',
   SITE_LOCALE: 'id-ID',
   CURRENCY: 'IDR',
 
-  // Konfigurasi sumber data Google Spreadsheet & kerangka Apps Script
+  // Konfigurasi sumber data (public CSV fetch aktif; Apps Script tetap siap pakai)
   SPREADSHEET_ID,
   SPREADSHEET_URL,
   SHEET_NAMES,
+  ENABLE_PUBLIC_SHEET_FETCH: true,
   ENABLE_API_FETCH: false,
   APPS_SCRIPT_URL: '',
   API_TIMEOUT_MS: 10000,
@@ -45,5 +41,5 @@ export const APP_CONFIG = Object.freeze({
   // Kepatuhan affiliate
   AFFILIATE_PLATFORM: 'Shopee',
   AFFILIATE_DISCLOSURE:
-    'TumbuhCerdas merupakan katalog kurasi independen. Sebagian tautan produk mengarah ke Shopee melalui program afiliasi tanpa biaya tambahan bagi Anda.',
+    'Tautan produk mengarah ke Shopee. Kami dapat memperoleh komisi tanpa biaya tambahan bagi Anda.',
 });

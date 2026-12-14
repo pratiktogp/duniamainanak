@@ -30,6 +30,31 @@ export function buildCatalogUrl(params = {}) {
   return qs ? `${baseCatalog}?${qs}` : baseCatalog;
 }
 
+/**
+ * Memetakan tautan internal banner seperti "/kategori/motorik-halus"
+ * atau "/artikel/<slug>" ke URL statis yang valid agar tidak 404.
+ */
+export function resolveBannerHref(rawLink = '') {
+  const link = String(rawLink || '').trim();
+  if (!link) return buildCatalogUrl();
+
+  if (link.startsWith('http://') || link.startsWith('https://')) {
+    return link;
+  }
+
+  const categoryMatch = link.match(/^\/?kategori\/([^/?#]+)/i);
+  if (categoryMatch) {
+    return buildCatalogUrl({ category: categoryMatch[1] });
+  }
+
+  const articleMatch = link.match(/^\/?artikel\/([^/?#]+)/i);
+  if (articleMatch) {
+    return `#artikel-${articleMatch[1]}`;
+  }
+
+  return buildCatalogUrl();
+}
+
 export function readCatalogQuery() {
   const params = new URLSearchParams(window.location.search);
   return {

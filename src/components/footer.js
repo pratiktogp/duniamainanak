@@ -10,9 +10,10 @@ export function renderFooter(container, options = {}) {
   if (!container) return;
 
   const settings = options.settings || {};
-  const siteName = settings.site_name || APP_CONFIG.SITE_NAME;
+  const siteName = settings.site_title || settings.site_name || APP_CONFIG.SITE_NAME;
   const tagline = settings.site_tagline || APP_CONFIG.SITE_TAGLINE;
-  const disclosure = settings.affiliate_disclosure || APP_CONFIG.AFFILIATE_DISCLOSURE;
+  const disclosure =
+    settings.affiliate_disclaimer || settings.affiliate_disclosure || APP_CONFIG.AFFILIATE_DISCLOSURE;
   const homeUrl = resolvePath('index.html');
   const homePageUrl = resolvePath('src/pages/home.html');
   const catalogUrl = buildCatalogUrl();
@@ -57,7 +58,7 @@ export function renderFooter(container, options = {}) {
 
       <div class="footer-bottom">
         <p>&copy; ${year} ${escapeHtml(siteName)}. Katalog Kurasi Mainan Edukatif.</p>
-        <p>Sumber Data: Google Spreadsheet (8 Sheet) &middot; Integrasi Apps Script Siap Pakai</p>
+        <p>Kurasi Tumbuh Kembang Anak &middot; Tautan Afiliasi Shopee</p>
       </div>
     </div>
   `;

@@ -1,10 +1,5 @@
 /**
- * Komponen Filter Bar interaktif untuk halaman katalog:
- * - Pencarian kata kunci
- * - Filter kategori (dari sheet CATEGORIES)
- * - Filter keterampilan (dari sheet SKILLS)
- * - Pengurutan produk
- * - Pill cepat kelompok usia bertingkat (0+, 1+, 3+) dengan warna pastel
+ * Komponen Filter Bar interaktif untuk halaman katalog.
  */
 
 import { escapeHtml } from '../services/catalog-service.js';
@@ -21,7 +16,7 @@ export function renderFilterBar(container, options = {}) {
   if (!container) return;
 
   const {
-    ageGroups = [],
+    ageTiers = [],
     categories = [],
     skills = [],
     filters = {},
@@ -56,7 +51,7 @@ export function renderFilterBar(container, options = {}) {
     )
     .join('');
 
-  const agePillsMarkup = ageGroups
+  const agePillsMarkup = ageTiers
     .map((age) => {
       const slug = age.slug || age.code;
       const isSelected = activeAge === slug.toLowerCase() || activeAge === age.code.toLowerCase();
@@ -84,24 +79,24 @@ export function renderFilterBar(container, options = {}) {
           type="search"
           id="catalog-search-input"
           class="filter-input"
-          placeholder="Contoh: balok kayu, sensorik, motorik..."
+          placeholder="Contoh: puzzle kayu, sensory mat, flashcard..."
           value="${escapeHtml(filters.q || '')}"
           autocomplete="off"
         />
       </div>
 
       <div class="filter-field">
-        <label class="filter-field__label" for="catalog-category-select">Kategori (CATEGORIES)</label>
+        <label class="filter-field__label" for="catalog-category-select">Kategori</label>
         <select id="catalog-category-select" class="filter-select">
-          <option value="">${categories.length > 0 ? 'Semua Kategori' : 'Semua Kategori (Menunggu Sheet)'}</option>
+          <option value="">Semua Kategori</option>
           ${categoryOptions}
         </select>
       </div>
 
       <div class="filter-field">
-        <label class="filter-field__label" for="catalog-skill-select">Keterampilan (SKILLS)</label>
+        <label class="filter-field__label" for="catalog-skill-select">Keterampilan</label>
         <select id="catalog-skill-select" class="filter-select">
-          <option value="">${skills.length > 0 ? 'Semua Keterampilan' : 'Semua Keterampilan (Menunggu Sheet)'}</option>
+          <option value="">Semua Keterampilan</option>
           ${skillOptions}
         </select>
       </div>
@@ -112,8 +107,7 @@ export function renderFilterBar(container, options = {}) {
           <option value="featured" ${filters.sort === 'featured' ? 'selected' : ''}>Pilihan Utama</option>
           <option value="price-asc" ${filters.sort === 'price-asc' ? 'selected' : ''}>Harga Terendah</option>
           <option value="price-desc" ${filters.sort === 'price-desc' ? 'selected' : ''}>Harga Tertinggi</option>
-          <option value="rating-desc" ${filters.sort === 'rating-desc' ? 'selected' : ''}>Rating Tertinggi</option>
-          <option value="newest" ${filters.sort === 'newest' ? 'selected' : ''}>Terbaru Diperbarui</option>
+          <option value="name-asc" ${filters.sort === 'name-asc' ? 'selected' : ''}>Nama A–Z</option>
         </select>
       </div>
     </div>

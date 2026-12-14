@@ -32,12 +32,12 @@ export async function initHomePage() {
 
   renderNavbar(headerEl, {
     activePage: 'home',
-    siteName: store.settings.site_name,
+    siteName: store.settings.site_title || store.settings.site_name,
   });
 
   renderHeroSection(heroEl, {
     settings: store.settings,
-    ageGroups: store.ageGroups,
+    ageTiers: store.ageTiers,
   });
 
   renderErrorNotice(errorEl, store.error);
@@ -59,8 +59,7 @@ export async function initHomePage() {
     } else {
       featuredContainer.className = '';
       renderEmptyState(featuredContainer, {
-        variant: 'catalog-ready',
-        connectionStatus: store.connectionStatus,
+        variant: 'catalog-empty',
         showCatalogAction: true,
       });
     }

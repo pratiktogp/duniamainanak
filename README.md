@@ -70,13 +70,22 @@ Website katalog satu-halaman yang ringan dan minimalis untuk kurasi mainan eduka
 
 ## Menjalankan Secara Lokal
 
-Karena aplikasi memakai ES Modules (`<script type="module">`), jalankan melalui server HTTP statis lokal (bukan `file://`):
+Karena aplikasi memakai ES Modules (`<script type="module">`), jalankan melalui server HTTP statis lokal (bukan `file://`).
+
+Menggunakan npm:
 
 ```bash
-python -m http.server 8000
+npm install
+npm run dev
 ```
 
-Lalu buka `http://localhost:8000/` di browser.
+Atau menggunakan Python:
+
+```bash
+python -m http.server 3000
+```
+
+Lalu buka `http://localhost:3000/` di browser.
 
 ## Mengaktifkan Integrasi Google Apps Script (Opsional)
 

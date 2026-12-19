@@ -1,0 +1,13 @@
+{
+  "name": "duniamainanak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Katalog sederhana mainan edukatif anak — Dunia Main Anak",
+  "scripts": {
+    "dev": "http-server . -p 3000 -c-1",
+    "start": "http-server . -p 3000 -c-1"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

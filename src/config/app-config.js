@@ -1,5 +1,5 @@
 /**
- * Konfigurasi utama aplikasi katalog affiliate Shopee "TumbuhCerdas".
+ * Konfigurasi utama aplikasi katalog mainan edukatif "Dunia Main Anak".
  */
 
 export const SPREADSHEET_ID = '1UNm53JtwjMSrK1V3XSwQ0M3HL_y8Z6gmaf3olTB_MaQ';
@@ -19,8 +19,8 @@ export const SHEET_NAMES = Object.freeze({
 });
 
 export const APP_CONFIG = Object.freeze({
-  SITE_NAME: 'TumbuhCerdas',
-  SITE_TAGLINE: 'Kurasi Mainan & Perlengkapan Edukasi Anak Terpercaya',
+  SITE_NAME: 'Dunia Main Anak',
+  SITE_TAGLINE: 'Kurasi sederhana mainan edukatif anak berdasarkan usia dan stimulasi.',
   SITE_LOCALE: 'id-ID',
   CURRENCY: 'IDR',
 
@@ -35,7 +35,7 @@ export const APP_CONFIG = Object.freeze({
 
   // Pengaturan katalog & UI
   FEATURED_PRODUCTS_LIMIT: 8,
-  HOME_ARTICLES_LIMIT: 3,
+  HOME_ARTICLES_LIMIT: 4,
   DEFAULT_SORT: 'featured',
 
   // Kepatuhan affiliate

@@ -1,6 +1,6 @@
 /**
  * Helper path & query string agar semua tautan internal bekerja konsisten
- * baik di root (index.html), subhalaman (src/pages/*.html), maupun GitHub Pages subpath.
+ * baik di root (index.html), subhalaman redirect, maupun GitHub Pages subpath.
  */
 
 export function getBasePath() {
@@ -17,7 +17,7 @@ export function resolvePath(relativeFromRoot) {
 }
 
 export function buildCatalogUrl(params = {}) {
-  const baseCatalog = resolvePath('src/pages/catalog.html');
+  const baseIndex = resolvePath('index.html');
   const searchParams = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
@@ -27,12 +27,12 @@ export function buildCatalogUrl(params = {}) {
   });
 
   const qs = searchParams.toString();
-  return qs ? `${baseCatalog}?${qs}` : baseCatalog;
+  return qs ? `${baseIndex}?${qs}#katalog` : `${baseIndex}#katalog`;
 }
 
 /**
- * Memetakan tautan internal banner seperti "/kategori/motorik-halus"
- * atau "/artikel/<slug>" ke URL statis yang valid agar tidak 404.
+ * Memetakan tautan internal seperti "/kategori/motorik-halus"
+ * atau "/artikel/<slug>" ke URL satu-halaman yang valid agar tidak 404.
  */
 export function resolveBannerHref(rawLink = '') {
   const link = String(rawLink || '').trim();

@@ -1,6 +1,6 @@
 /**
- * Komponen Kartu Produk putih radius 16px dengan badge usia pastel,
- * tampilan harga kisaran, chip keterampilan, dan tombol Shopee yang aman.
+ * Komponen Kartu Produk minimalis dengan rasio gambar 4:3, badge usia lembut,
+ * deskripsi ringkas, chip stimulasi, harga, dan tombol tautan Shopee.
  */
 
 import { getAgeBadgeTheme } from '../config/theme-config.js';
@@ -15,17 +15,32 @@ function isSafeHttpUrl(url) {
   }
 }
 
-function getCategoryIllustrationSvg(iconKey = '') {
+function getCategoryIconSvg(iconKey = '') {
   switch (iconKey) {
     case 'running':
-      return `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16c3.5-5 14.5-5 18 0"/><path d="M5 18.5c3.5-3.2 10.5-3.2 14 0"/><circle cx="12" cy="8" r="2.5"/></svg>`;
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c3.5-5 12.5-5 16 0"/><path d="M6 19c3-2.6 9-2.6 12 0"/><circle cx="12" cy="8" r="2.2"/></svg>`;
     case 'sparkles':
-      return `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><circle cx="18.5" cy="16.5" r="2"/><circle cx="6" cy="17.5" r="1.5"/></svg>`;
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 3.9 3.9 1.6-3.9 1.6L12 14.5l-1.6-3.9L6.5 9l3.9-1.6L12 3.5z"/><circle cx="18" cy="16.5" r="1.6"/><circle cx="6.5" cy="17.5" r="1.2"/></svg>`;
     case 'book-open':
-      return `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 0 2 20V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 1 22 20V5.5z"/></svg>`;
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5A2.5 2.5 0 0 1 5 3h5a2 2 0 0 1 2 2v14a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 20V5.5z"/><path d="M21.5 5.5A2.5 2.5 0 0 0 19 3h-5a2 2 0 0 0-2 2v14a1.5 1.5 0 0 1 1.5-1.5H19a2.5 2.5 0 0 1 2.5 2.5V5.5z"/></svg>`;
+    case 'brain':
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M9 12h6M12 9v6"/></svg>`;
+    case 'palette':
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/><circle cx="15" cy="14" r="1"/></svg>`;
     default:
-      return `<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="7" height="8" rx="1.8"/><rect x="10" y="8" width="7" height="12" rx="1.8"/><rect x="14" y="4" width="7" height="16" rx="1.8"/></svg>`;
+      return `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17a7 7 0 0 1 14 0"/><path d="M8.5 17a3.5 3.5 0 0 1 7 0"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`;
   }
+}
+
+function createPlaceholderMarkup(categoryIcon, categoryName, hidden = false) {
+  return `
+    <div class="product-card__placeholder"${hidden ? ' hidden' : ''} aria-hidden="true">
+      <div class="product-card__placeholder-icon">
+        ${getCategoryIconSvg(categoryIcon)}
+      </div>
+      <span class="product-card__placeholder-label">${escapeHtml(categoryName)}</span>
+    </div>
+  `;
 }
 
 export function createProductCardMarkup(product) {
@@ -33,17 +48,13 @@ export function createProductCardMarkup(product) {
   const ageTierCode = ageGroup?.tier_code || ageGroup?.code || '';
   const ageLabel = ageGroup?.label || (ageTierCode ? `Usia ${ageTierCode}` : '');
   const ageTheme = getAgeBadgeTheme(ageTierCode || ageGroup?.tier_slug);
-  const categoryName = product.category?.name || 'Kurasi Edukatif';
+  const categoryName = product.category?.name || 'Mainan Edukatif';
   const categoryIcon = product.category?.icon || '';
-  const skills = (product.skills || []).slice(0, 3);
+  const skills = (product.skills || []).slice(0, 2);
 
   const hasImage = isSafeHttpUrl(product.image_url);
   const hasAffiliateLink = isSafeHttpUrl(product.affiliate_url);
-  const showOriginalPrice =
-    product.original_price > 0 && product.price > 0 && product.original_price > product.price;
-
   const priceDisplay = product.price_note || formatRupiah(product.price);
-  const badgeTag = product.badge_label || (product.is_featured ? 'Pilihan Utama' : '');
 
   return `
     <article class="product-card" data-product-id="${escapeHtml(product.product_id)}">
@@ -56,39 +67,20 @@ export function createProductCardMarkup(product) {
                 alt="${escapeHtml(product.title)}"
                 loading="lazy"
                 decoding="async"
-              />`
-            : `<div class="product-card__img-fallback product-card__img-fallback--${escapeHtml(
-                ageTheme.tierClass
-              )}" aria-hidden="true">
-                <div class="product-card__fallback-badge">
-                  ${getCategoryIllustrationSvg(categoryIcon)}
-                </div>
-                <span class="product-card__fallback-caption">${escapeHtml(categoryName)}</span>
-              </div>`
+              />
+              ${createPlaceholderMarkup(categoryIcon, categoryName, true)}`
+            : createPlaceholderMarkup(categoryIcon, categoryName, false)
         }
-
-        <div class="product-card__badges">
-          ${
-            ageLabel
-              ? `<span class="age-badge ${ageTheme.tierClass}">${escapeHtml(ageLabel)}</span>`
-              : '<span></span>'
-          }
-          ${badgeTag ? `<span class="product-card__tag">${escapeHtml(badgeTag)}</span>` : ''}
-        </div>
       </div>
 
       <div class="product-card__body">
         <div class="product-card__meta">
-          <span class="product-card__category">${escapeHtml(categoryName)}</span>
           ${
-            product.rating > 0
-              ? `<span class="product-card__rating" aria-label="Rating ${escapeHtml(product.rating)} dari 5">
-                  &#9733; ${escapeHtml(product.rating.toFixed(1))}
-                </span>`
-              : ageTierCode
-                ? `<span class="product-card__tier-code">Tahap ${escapeHtml(ageTierCode)}</span>`
-                : ''
+            ageLabel
+              ? `<span class="age-badge ${escapeHtml(ageTheme.tierClass)}">${escapeHtml(ageLabel)}</span>`
+              : ''
           }
+          <span class="product-card__category">${escapeHtml(categoryName)}</span>
         </div>
 
         <h3 class="product-card__title">${escapeHtml(product.title)}</h3>
@@ -110,30 +102,19 @@ export function createProductCardMarkup(product) {
         }
 
         <div class="product-card__footer">
-          <div class="product-card__pricing">
-            ${
-              showOriginalPrice
-                ? `<span class="product-card__original-price">${escapeHtml(
-                    formatRupiah(product.original_price)
-                  )}</span>`
-                : ''
-            }
-            <span class="product-card__price">${escapeHtml(priceDisplay)}</span>
-          </div>
+          <span class="product-card__price">${escapeHtml(priceDisplay)}</span>
 
           ${
             hasAffiliateLink
               ? `<a
-                  class="btn-pill btn-pill--primary btn-pill--sm"
+                  class="cta-btn"
                   href="${escapeHtml(product.affiliate_url)}"
                   target="_blank"
                   rel="noopener noreferrer sponsored nofollow"
                 >
-                  Lihat di Shopee
+                  Lihat di Shopee <span aria-hidden="true">&#8599;</span>
                 </a>`
-              : `<span class="btn-pill btn-pill--muted btn-pill--sm" aria-disabled="true">
-                  Link Segera Hadir
-                </span>`
+              : `<span class="cta-muted" aria-disabled="true">Segera hadir</span>`
           }
         </div>
       </div>
@@ -144,4 +125,18 @@ export function createProductCardMarkup(product) {
 export function renderProductGrid(container, products = []) {
   if (!container) return;
   container.innerHTML = products.map(createProductCardMarkup).join('');
+
+  container.querySelectorAll('.product-card__img').forEach((img) => {
+    img.addEventListener(
+      'error',
+      () => {
+        img.hidden = true;
+        const placeholder = img.nextElementSibling;
+        if (placeholder && placeholder.classList.contains('product-card__placeholder')) {
+          placeholder.hidden = false;
+        }
+      },
+      { once: true }
+    );
+  });
 }

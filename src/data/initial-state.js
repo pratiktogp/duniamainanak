@@ -1,6 +1,6 @@
 /**
- * Data simulasi tersinkronisasi dari sumber data TumbuhCerdas sebagai fallback aman
- * saat fetch langsung tidak tersedia, serta definisi 3 blok usia bertingkat (0+, 1+, 3+).
+ * Data fallback tersinkronisasi untuk Dunia Main Anak
+ * saat fetch langsung tidak tersedia, serta definisi 3 tahap usia (0+, 1+, 3+).
  */
 
 import { normalizeDataset } from './schemas.js';
@@ -12,7 +12,7 @@ export const HERO_AGE_TIERS = Object.freeze([
     label: 'Bayi & Eksplorasi Awal',
     age_range: '0 – 12 Bulan',
     focus: 'Sensorik, kontras visual, dan stimulasi genggaman awal.',
-    badge_bg: '#e2f3ea',
+    badge_bg: '#F3EDE2',
   },
   {
     code: '1+',
@@ -20,7 +20,7 @@ export const HERO_AGE_TIERS = Object.freeze([
     label: 'Batita Aktif & Motorik',
     age_range: '1 – 3 Tahun',
     focus: 'Motorik halus, kosakata harian, dan latihan kemandirian.',
-    badge_bg: '#fff3cc',
+    badge_bg: '#E8F2EC',
   },
   {
     code: '3+',
@@ -28,7 +28,7 @@ export const HERO_AGE_TIERS = Object.freeze([
     label: 'Prasekolah & Logika',
     age_range: '3+ Tahun',
     focus: 'Keseimbangan, kreativitas, konsentrasi, dan pemecahan masalah.',
-    badge_bg: '#e4ebff',
+    badge_bg: '#F8EAE5',
   },
 ]);
 
@@ -405,8 +405,8 @@ const RAW_FALLBACK_DATA = {
     },
   ],
   SETTINGS: [
-    { key: 'site_title', value: 'TumbuhCerdas Catalog' },
-    { key: 'site_tagline', value: 'Kurasi Mainan & Perlengkapan Edukasi Anak Terpercaya' },
+    { key: 'site_title', value: 'Dunia Main Anak' },
+    { key: 'site_tagline', value: 'Kurasi sederhana mainan edukatif anak berdasarkan usia dan stimulasi.' },
     {
       key: 'affiliate_disclaimer',
       value:

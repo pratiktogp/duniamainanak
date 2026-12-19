@@ -1,52 +1,51 @@
 /* ==========================================================================
-   TumbuhCerdas Design Tokens
-   Tipografi: Fredoka (Display/Heading) + Nunito (Body/UI)
-   Palet warna sesuai spesifikasi proyek.
+   Dunia Main Anak Design Tokens
+   Estetika: Warm Scandinavian / Montessori Editorial Minimalist
+   Tipografi: Outfit (Heading/Brand) + Plus Jakarta Sans (Body/UI)
    ========================================================================== */
 
 :root {
-  /* Core Brand Palette */
-  --color-hero-yellow: #ffcf3f;
-  --color-hero-yellow-deep: #f2be22;
-  --color-accent-blue: #1d46c2;
-  --color-accent-blue-hover: #16369a;
-  --color-accent-blue-soft: #e8eeff;
-  --color-navy: #14213d;
-  --color-navy-soft: #263659;
-  --color-navy-muted: #4b5a78;
-
   /* Surfaces */
-  --color-catalog-bg: #f1f4fa;
+  --color-canvas: #faf8f5;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8faff;
-  --color-border-subtle: #d9e1f0;
-  --color-border-strong: #14213d;
+  --color-surface-soft: #f3efe9;
+  --color-surface-hover: #ece6dc;
 
-  /* Pastel Age Badges */
-  --color-age-0-bg: #e2f3ea;
-  --color-age-0-border: #b8e0cb;
-  --color-age-1-bg: #fff3cc;
-  --color-age-1-border: #edd487;
-  --color-age-3-bg: #e4ebff;
-  --color-age-3-border: #bfd0ff;
+  /* Borders */
+  --color-border: #e7e1d8;
+  --color-border-hover: #d5ccbf;
 
-  /* Feedback */
-  --color-error-bg: #fff1f2;
-  --color-error-border: #fecdd3;
-  --color-error-text: #9f1239;
+  /* Ink */
+  --color-ink: #1f2421;
+  --color-ink-muted: #5f6660;
+  --color-ink-subtle: #8a8f8a;
+
+  /* Accents */
+  --color-accent: #c96a4b;
+  --color-accent-hover: #b2583b;
+  --color-accent-soft: #f9ece7;
+  --color-sage: #4f7a65;
+  --color-sage-soft: #ebf3ee;
+
+  /* Soft Flat Age Pills */
+  --color-age-0-bg: #f3ede2;
+  --color-age-0-text: #6d5432;
+  --color-age-1-bg: #e8f2ec;
+  --color-age-1-text: #2e5a43;
+  --color-age-3-bg: #f8eae5;
+  --color-age-3-text: #8e4128;
 
   /* Typography */
-  --font-display: 'Fredoka', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Type Scale */
-  --text-xs: 0.78rem;
+  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
-  --text-base: 1rem;
+  --text-base: 0.96875rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
-  --text-2xl: clamp(1.55rem, 2.5vw, 2rem);
-  --text-3xl: clamp(2.1rem, 4.2vw, 3.15rem);
+  --text-2xl: clamp(1.75rem, 3.2vw, 2.35rem);
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -59,28 +58,23 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --space-20: 5rem;
 
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-card: 16px;
-  --radius-lg: 20px;
-  --radius-pill: 9999px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
 
-  /* Elevation & Tactile Borders */
-  --shadow-card: 0 8px 24px -10px rgba(20, 33, 61, 0.12);
-  --shadow-card-hover: 0 16px 32px -12px rgba(20, 33, 61, 0.18);
-  --shadow-tactile: 0 4px 0 var(--color-navy);
-  --shadow-tactile-sm: 0 2px 0 var(--color-navy);
-  --shadow-tactile-lg: 0 6px 0 var(--color-navy);
+  /* Soft Elevation */
+  --shadow-xs: 0 1px 2px rgba(31, 36, 33, 0.04);
+  --shadow-card: 0 6px 20px -12px rgba(31, 36, 33, 0.09);
+  --shadow-modal: 0 24px 60px -16px rgba(31, 36, 33, 0.22);
 
   /* Layout */
-  --container-max: 1180px;
-  --header-height: 76px;
+  --container-max: 1080px;
+  --header-height: 64px;
 
-  /* Transitions */
-  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 160ms;
-  --duration-normal: 240ms;
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 180ms;
 }

@@ -1,15 +1,24 @@
 /**
- * Komponen Filter Bar interaktif untuk halaman katalog.
+ * Komponen Filter Bar ringkas (tab usia + dropdown kategori, stimulasi, urutan).
+ * Input pencarian berada statis di index.html agar fokus mengetik tidak pernah hilang.
  */
 
 import { escapeHtml } from '../services/catalog-service.js';
 
-function getAgePillModifier(codeOrSlug = '') {
+function getAgeTabClass(codeOrSlug = '') {
   const value = String(codeOrSlug).toLowerCase();
-  if (value.startsWith('0')) return 'age-pill-btn--0';
-  if (value.startsWith('1')) return 'age-pill-btn--1';
-  if (value.startsWith('3')) return 'age-pill-btn--3';
+  if (value.startsWith('0')) return 'age-tab--0';
+  if (value.startsWith('1')) return 'age-tab--1';
+  if (value.startsWith('3')) return 'age-tab--3';
   return '';
+}
+
+function getAgeTabLabel(age) {
+  const code = age.code || '';
+  if (age.age_range) {
+    return `${code} (${age.age_range})`;
+  }
+  return code || age.label || '';
 }
 
 export function renderFilterBar(container, options = {}) {
@@ -20,6 +29,7 @@ export function renderFilterBar(container, options = {}) {
     categories = [],
     skills = [],
     filters = {},
+    resultCount = 0,
     onFilterChange = () => {},
     onReset = () => {},
   } = options;
@@ -33,151 +43,121 @@ export function renderFilterBar(container, options = {}) {
       (filters.sort && filters.sort !== 'featured')
   );
 
-  const categoryOptions = categories
-    .map(
-      (cat) =>
-        `<option value="${escapeHtml(cat.slug || cat.category_id)}" ${
-          filters.category === (cat.slug || cat.category_id) ? 'selected' : ''
-        }>${escapeHtml(cat.name)}</option>`
-    )
-    .join('');
-
-  const skillOptions = skills
-    .map(
-      (skill) =>
-        `<option value="${escapeHtml(skill.slug || skill.skill_id)}" ${
-          filters.skill === (skill.slug || skill.skill_id) ? 'selected' : ''
-        }>${escapeHtml(skill.name)}</option>`
-    )
-    .join('');
-
-  const agePillsMarkup = ageTiers
+  const ageTabsMarkup = ageTiers
     .map((age) => {
       const slug = age.slug || age.code;
-      const isSelected = activeAge === slug.toLowerCase() || activeAge === age.code.toLowerCase();
-      const modifier = getAgePillModifier(age.code || slug);
+      const isSelected =
+        activeAge === slug.toLowerCase() || activeAge === String(age.code).toLowerCase();
+      const modifier = getAgeTabClass(age.code || slug);
       return `
         <button
           type="button"
-          class="age-pill-btn ${modifier}${isSelected ? ' is-active' : ''}"
+          class="age-tab ${modifier}${isSelected ? ' is-active' : ''}"
           data-age-filter="${escapeHtml(slug)}"
           aria-pressed="${isSelected ? 'true' : 'false'}"
         >
-          Usia ${escapeHtml(age.code)}
-          ${age.age_range ? `<span>(${escapeHtml(age.age_range)})</span>` : ''}
+          ${escapeHtml(getAgeTabLabel(age))}
         </button>
       `;
     })
     .join('');
 
-  container.className = 'filter-panel';
-  container.innerHTML = `
-    <div class="filter-panel__top">
-      <div class="filter-field">
-        <label class="filter-field__label" for="catalog-search-input">Cari Mainan atau Stimulasi</label>
-        <input
-          type="search"
-          id="catalog-search-input"
-          class="filter-input"
-          placeholder="Contoh: puzzle kayu, sensory mat, flashcard..."
-          value="${escapeHtml(filters.q || '')}"
-          autocomplete="off"
-        />
-      </div>
+  const categoryOptions = categories
+    .map((cat) => {
+      const value = cat.slug || cat.category_id;
+      const selected =
+        filters.category &&
+        (filters.category.toLowerCase() === String(value).toLowerCase() ||
+          filters.category.toLowerCase() === String(cat.category_id).toLowerCase());
+      return `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(
+        cat.name
+      )}</option>`;
+    })
+    .join('');
 
-      <div class="filter-field">
-        <label class="filter-field__label" for="catalog-category-select">Kategori</label>
-        <select id="catalog-category-select" class="filter-select">
+  const skillOptions = skills
+    .map((skill) => {
+      const value = skill.slug || skill.skill_id;
+      const selected =
+        filters.skill &&
+        (filters.skill.toLowerCase() === String(value).toLowerCase() ||
+          filters.skill.toLowerCase() === String(skill.skill_id).toLowerCase());
+      return `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(
+        skill.name
+      )}</option>`;
+    })
+    .join('');
+
+  container.className = 'filter-bar';
+  container.innerHTML = `
+    <div class="filter-bar__ages" role="group" aria-label="Filter tahap usia">
+      <button
+        type="button"
+        class="age-tab${!activeAge ? ' is-active' : ''}"
+        data-age-filter=""
+        aria-pressed="${!activeAge ? 'true' : 'false'}"
+      >
+        Semua
+      </button>
+      ${ageTabsMarkup}
+    </div>
+
+    <div class="filter-bar__controls">
+      <div class="filter-bar__selects">
+        <label class="sr-only" for="catalog-category-select">Kategori</label>
+        <select id="catalog-category-select" class="filter-select" aria-label="Filter kategori">
           <option value="">Semua Kategori</option>
           ${categoryOptions}
         </select>
-      </div>
 
-      <div class="filter-field">
-        <label class="filter-field__label" for="catalog-skill-select">Keterampilan</label>
-        <select id="catalog-skill-select" class="filter-select">
-          <option value="">Semua Keterampilan</option>
+        <label class="sr-only" for="catalog-skill-select">Stimulasi</label>
+        <select id="catalog-skill-select" class="filter-select" aria-label="Filter stimulasi">
+          <option value="">Semua Stimulasi</option>
           ${skillOptions}
         </select>
-      </div>
 
-      <div class="filter-field">
-        <label class="filter-field__label" for="catalog-sort-select">Urutkan</label>
-        <select id="catalog-sort-select" class="filter-select">
-          <option value="featured" ${filters.sort === 'featured' ? 'selected' : ''}>Pilihan Utama</option>
-          <option value="price-asc" ${filters.sort === 'price-asc' ? 'selected' : ''}>Harga Terendah</option>
-          <option value="price-desc" ${filters.sort === 'price-desc' ? 'selected' : ''}>Harga Tertinggi</option>
-          <option value="name-asc" ${filters.sort === 'name-asc' ? 'selected' : ''}>Nama A–Z</option>
+        <label class="sr-only" for="catalog-sort-select">Urutkan</label>
+        <select id="catalog-sort-select" class="filter-select" aria-label="Urutkan produk">
+          <option value="featured"${filters.sort === 'featured' ? ' selected' : ''}>Pilihan</option>
+          <option value="price-asc"${filters.sort === 'price-asc' ? ' selected' : ''}>Harga Terendah</option>
+          <option value="price-desc"${filters.sort === 'price-desc' ? ' selected' : ''}>Harga Tertinggi</option>
+          <option value="name-asc"${filters.sort === 'name-asc' ? ' selected' : ''}>Nama A–Z</option>
         </select>
       </div>
-    </div>
 
-    <div class="filter-panel__bottom">
-      <div class="age-filter-pills" role="group" aria-label="Filter tahap usia">
-        <button
-          type="button"
-          class="age-pill-btn${!activeAge ? ' is-active' : ''}"
-          data-age-filter=""
-          aria-pressed="${!activeAge ? 'true' : 'false'}"
-        >
-          Semua Usia
-        </button>
-        ${agePillsMarkup}
+      <div class="filter-bar__meta">
+        <span class="result-count" id="catalog-result-count">${resultCount} produk</span>
+        ${
+          hasAnyFilter
+            ? '<button type="button" class="reset-link" id="catalog-reset-btn">Reset</button>'
+            : ''
+        }
       </div>
-
-      ${
-        hasAnyFilter
-          ? `<button type="button" class="btn-pill btn-pill--secondary btn-pill--sm" id="catalog-reset-btn">
-              Reset Filter
-            </button>`
-          : ''
-      }
     </div>
   `;
 
-  const searchInput = container.querySelector('#catalog-search-input');
-  const categorySelect = container.querySelector('#catalog-category-select');
-  const skillSelect = container.querySelector('#catalog-skill-select');
-  const sortSelect = container.querySelector('#catalog-sort-select');
-  const resetBtn = container.querySelector('#catalog-reset-btn');
-  const ageButtons = container.querySelectorAll('[data-age-filter]');
-
-  let debounceTimer = null;
-  if (searchInput) {
-    searchInput.addEventListener('input', (event) => {
-      window.clearTimeout(debounceTimer);
-      const nextVal = event.target.value;
-      debounceTimer = window.setTimeout(() => {
-        onFilterChange({ q: nextVal });
-      }, 180);
-    });
-  }
-
-  if (categorySelect) {
-    categorySelect.addEventListener('change', (event) => {
-      onFilterChange({ category: event.target.value });
-    });
-  }
-
-  if (skillSelect) {
-    skillSelect.addEventListener('change', (event) => {
-      onFilterChange({ skill: event.target.value });
-    });
-  }
-
-  if (sortSelect) {
-    sortSelect.addEventListener('change', (event) => {
-      onFilterChange({ sort: event.target.value });
-    });
-  }
-
-  ageButtons.forEach((btn) => {
+  container.querySelectorAll('[data-age-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       onFilterChange({ age: btn.dataset.ageFilter || '' });
     });
   });
 
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => onReset());
-  }
+  const categorySelect = container.querySelector('#catalog-category-select');
+  const skillSelect = container.querySelector('#catalog-skill-select');
+  const sortSelect = container.querySelector('#catalog-sort-select');
+  const resetBtn = container.querySelector('#catalog-reset-btn');
+
+  categorySelect?.addEventListener('change', (event) => {
+    onFilterChange({ category: event.target.value });
+  });
+
+  skillSelect?.addEventListener('change', (event) => {
+    onFilterChange({ skill: event.target.value });
+  });
+
+  sortSelect?.addEventListener('change', (event) => {
+    onFilterChange({ sort: event.target.value });
+  });
+
+  resetBtn?.addEventListener('click', () => onReset());
 }

@@ -1,5 +1,5 @@
 /**
- * Definisi skema & fungsi normalisasi untuk 8 sheet sumber data TumbuhCerdas.
+ * Definisi skema & fungsi normalisasi untuk 8 sheet sumber data Dunia Main Anak.
  * Mendukung nama kolom aktual berbahasa Indonesia maupun alias bahasa Inggris.
  */
 
@@ -69,13 +69,13 @@ function parsePriceFromNote(note = '') {
 
 export function deriveAgeTier(minMonths = 0, codeHint = '') {
   const hint = String(codeHint).trim().toLowerCase();
-  if (hint === '0+' || hint === '0-plus') return { code: '0+', slug: '0-plus', badgeBg: '#e2f3ea' };
-  if (hint === '1+' || hint === '1-plus') return { code: '1+', slug: '1-plus', badgeBg: '#fff3cc' };
-  if (hint === '3+' || hint === '3-plus') return { code: '3+', slug: '3-plus', badgeBg: '#e4ebff' };
+  if (hint === '0+' || hint === '0-plus') return { code: '0+', slug: '0-plus', badgeBg: '#F3EDE2' };
+  if (hint === '1+' || hint === '1-plus') return { code: '1+', slug: '1-plus', badgeBg: '#E8F2EC' };
+  if (hint === '3+' || hint === '3-plus') return { code: '3+', slug: '3-plus', badgeBg: '#F8EAE5' };
 
-  if (minMonths < 12) return { code: '0+', slug: '0-plus', badgeBg: '#e2f3ea' };
-  if (minMonths < 36) return { code: '1+', slug: '1-plus', badgeBg: '#fff3cc' };
-  return { code: '3+', slug: '3-plus', badgeBg: '#e4ebff' };
+  if (minMonths < 12) return { code: '0+', slug: '0-plus', badgeBg: '#F3EDE2' };
+  if (minMonths < 36) return { code: '1+', slug: '1-plus', badgeBg: '#E8F2EC' };
+  return { code: '3+', slug: '3-plus', badgeBg: '#F8EAE5' };
 }
 
 function isPublishedStatus(rawStatus, explicitActive) {

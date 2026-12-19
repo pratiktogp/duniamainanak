@@ -1,75 +1,71 @@
-# TumbuhCerdas — Katalog Affiliate Shopee Mainan Edukatif Anak
+# Dunia Main Anak — Katalog Sederhana Mainan Edukatif
 
-Website katalog statis kurasi mainan edukatif & perlengkapan tumbuh kembang anak berbasis **HTML5**, **CSS3 modular**, dan **Vanilla JavaScript (ES Modules)** dengan **nol dependensi**, tanpa database/backend, serta siap terhubung ke Google Spreadsheet (8 sheet) melalui Google Apps Script.
+Website katalog satu-halaman yang ringan dan minimalis untuk kurasi mainan edukatif anak berbasis **HTML5**, **CSS3 modular**, dan **Vanilla JavaScript (ES Modules)** tanpa dependensi, terhubung langsung ke Google Spreadsheet (8 sheet) melalui public CSV fetch dengan fallback lokal.
 
 ## Tautan Penting
 
 - **Repository**: `https://github.com/pratiktogp/duniamainanak`
 - **GitHub Pages**: `https://pratiktogp.github.io/duniamainanak/`
-- **Sumber Data Google Spreadsheet**: [TumbuhCerdas Spreadsheet (8 Sheet)](https://docs.google.com/spreadsheets/d/1UNm53JtwjMSrK1V3XSwQ0M3HL_y8Z6gmaf3olTB_MaQ/edit?usp=sharing)
+- **Sumber Data Google Spreadsheet**: [Google Spreadsheet (8 Sheet)](https://docs.google.com/spreadsheets/d/1UNm53JtwjMSrK1V3XSwQ0M3HL_y8Z6gmaf3olTB_MaQ/edit?usp=sharing)
 
-## Prinsip & Spesifikasi Proyek
+## Prinsip & Identitas Visual
 
-1. **Nol Dependensi & Statis**: Tidak memerlukan Node.js build step, bundler, framework, atau database. Langsung berjalan di GitHub Pages (branch `main`, root `/`).
-2. **Kerangka Apps Script (`ENABLE_API_FETCH: false`)**: Integrasi endpoint Google Apps Script sudah dipetakan di `src/config/app-config.js` dan `src/services/api-client.js`, namun saat ini nonaktif hingga Web App Apps Script siap dihubungkan.
-3. **Tanpa Data Produk Palsu**: Tidak ada produk dummy/fiktif di dalam kode. Saat belum terhubung ke Apps Script, UI menampilkan *empty state* yang rapi dan informatif.
-4. **Identitas Visual TumbuhCerdas**:
-   - Tipografi: **Fredoka** (heading/display) + **Nunito** (teks/UI)
-   - Hero kuning cerah (`#ffcf3f`) dengan blok usia bertingkat (`0+`, `1+`, `3+`)
-   - Aksen biru (`#1d46c2`)
-   - Navy (`#14213d`) untuk teks utama, border tombol pil, dan footer
-   - Latar katalog abu-biru lembut (`#f1f4fa`)
-   - Kartu produk putih radius `16px`
-   - Badge usia pastel: `0+` (`#e2f3ea`), `1+` (`#fff3cc`), `3+` (`#e4ebff`)
+1. **Sederhana & Satu Halaman**: Semua fitur (pencarian langsung, filter tahap usia, kategori, stimulasi, pengurutan, daftar produk, dan panduan singkat) terpusat di `index.html`. Halaman lama `src/pages/catalog.html` dan `src/pages/home.html` berfungsi sebagai redirect otomatis ke `index.html`.
+2. **Nol Dependensi**: Tidak memerlukan Node.js build step, bundler, framework, atau database. Langsung berjalan di GitHub Pages (branch `main`, root `/`).
+3. **Sinkronisasi Live Spreadsheet**: Mengambil data CSV dari 8 sheet secara otomatis (`ENABLE_PUBLIC_SHEET_FETCH: true`) dan tetap memiliki fallback lokal serta dukungan opsional Google Apps Script (`ENABLE_API_FETCH: false`).
+4. **Identitas Visual Warm Minimalist (Montessori / Scandinavian)**:
+   - Tipografi: **Outfit** (heading/brand) + **Plus Jakarta Sans** (body/UI)
+   - Latar utama: Warm linen (`#FAF8F5`)
+   - Kartu produk: Putih (`#FFFFFF`) dengan border halus (`#E7E1D8`)
+   - Permukaan sekunder: Sand soft (`#F3EFE9`)
+   - Teks utama: Deep warm charcoal (`#1F2421`)
+   - Aksen utama: Terracotta (`#C96A4B`)
+   - Aksen pendukung: Sage green (`#4F7A65`)
+   - Badge usia lembut: `0+` (`#F3EDE2`), `1+` (`#E8F2EC`), `3+` (`#F8EAE5`)
 
 ## Struktur File
 
 ```text
 .
 ├── .nojekyll
-├── index.html                      # Halaman utama root untuk GitHub Pages
+├── index.html                      # Katalog satu-halaman utama
 ├── README.md
 ├── public/
 │   └── icons/
-│       ├── favicon.svg
-│       └── logo-mark.svg
+│       ├── favicon.svg             # Ikon lengkung Montessori minimal
+│       └── logo-mark.svg           # Logo mark Dunia Main Anak
 ├── docs/
-│   ├── project-architecture.md     # Arsitektur aplikasi & panduan deploy
-│   └── spreadsheet-structure.md    # Spesifikasi 8 sheet & kontrak Apps Script
+│   ├── project-architecture.md
+│   └── spreadsheet-structure.md
 └── src/
     ├── components/
-    │   ├── empty-state.js
-    │   ├── filter-bar.js
-    │   ├── footer.js
-    │   ├── hero-section.js
-    │   ├── navbar.js
-    │   ├── product-card.js
-    │   └── section-states.js
+    │   ├── empty-state.js          # Tampilan kosong saat hasil filter nihil
+    │   ├── filter-bar.js           # Tab usia + dropdown kategori/stimulasi/urutan
+    │   ├── footer.js               # Footer satu baris + disclosure afiliasi
+    │   ├── navbar.js               # Header sticky minimal
+    │   ├── product-card.js         # Kartu produk 4:3 + tautan Shopee
+    │   └── section-states.js       # Panduan singkat & modal baca artikel
     ├── config/
-    │   ├── app-config.js           # ENABLE_API_FETCH: false, SPREADSHEET_ID, 8 sheet
-    │   └── theme-config.js
+    │   ├── app-config.js           # Nama situs, ID Spreadsheet, konfigurasi fetch
+    │   └── theme-config.js         # Token warna JS & pemetaan badge usia
     ├── data/
-    │   ├── initial-state.js        # Dataset kosong tanpa data produk palsu
+    │   ├── initial-state.js        # Data fallback lokal & definisi tahap usia
     │   └── schemas.js              # Normalisasi 8 sheet Spreadsheet
     ├── pages/
-    │   ├── catalog.html            # Halaman katalog + filter usia/kategori/skill
-    │   └── home.html               # Halaman beranda modular
+    │   ├── catalog.html            # Redirect shim ke ../../index.html
+    │   └── home.html               # Redirect shim ke ../../index.html
     ├── scripts/
-    │   ├── catalog.js
-    │   ├── home.js
-    │   └── main.js
+    │   └── main.js                 # Controller tunggal aplikasi
     ├── services/
-    │   ├── api-client.js           # Kerangka fetch Google Apps Script
-    │   ├── catalog-service.js      # Relasi 8 sheet, filter, search, sort
-    │   └── url-service.js          # Helper path relatif & query string
+    │   ├── api-client.js           # Fetch CSV publik & kerangka Apps Script
+    │   ├── catalog-service.js      # Relasi data, filter, pencarian, pengurutan
+    │   └── url-service.js          # Helper path & sinkronisasi query string
     └── styles/
-        ├── catalog.css
-        ├── components.css
-        ├── home.css
-        ├── layout.css
-        ├── main.css
-        ├── reset.css
-        └── tokens.css
+        ├── components.css          # Gaya filter, kartu, panduan, empty state, modal
+        ├── layout.css              # Container, header, intro/search, footer
+        ├── main.css                # Entrypoint stylesheet
+        ├── reset.css               # Reset CSS modern
+        └── tokens.css              # Design tokens warm minimalist
 ```
 
 ## Menjalankan Secara Lokal
@@ -77,12 +73,12 @@ Website katalog statis kurasi mainan edukatif & perlengkapan tumbuh kembang anak
 Karena aplikasi memakai ES Modules (`<script type="module">`), jalankan melalui server HTTP statis lokal (bukan `file://`):
 
 ```bash
-python3 -m http.server 8000
+python -m http.server 8000
 ```
 
-Lalu buka `http://localhost:8000/` untuk Beranda atau `http://localhost:8000/src/pages/catalog.html` untuk Katalog.
+Lalu buka `http://localhost:8000/` di browser.
 
-## Mengaktifkan Integrasi Google Apps Script (Tahap Berikutnya)
+## Mengaktifkan Integrasi Google Apps Script (Opsional)
 
 1. Deploy Google Apps Script Web App yang membaca 8 sheet dari Spreadsheet `1UNm53JtwjMSrK1V3XSwQ0M3HL_y8Z6gmaf3olTB_MaQ` (contoh kontrak JSON tersedia di `docs/spreadsheet-structure.md`).
 2. Buka `src/config/app-config.js`, isi `APPS_SCRIPT_URL` dengan URL Web App deploy, lalu ubah `ENABLE_API_FETCH` menjadi `true`.

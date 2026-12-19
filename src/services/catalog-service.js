@@ -3,6 +3,7 @@
  * keterampilan, artikel, banner, serta utilitas pencarian, filter, dan pengurutan.
  */
 
+import { APP_CONFIG } from '../config/app-config.js';
 import { HERO_AGE_TIERS, INITIAL_DATASET } from '../data/initial-state.js';
 import { fetchSpreadsheetDataset } from './api-client.js';
 
@@ -96,6 +97,13 @@ function buildRelationalDataset(dataset) {
     ...INITIAL_DATASET.settings,
     ...(dataset.settings || {}),
   };
+
+  if (settings.site_title && /tumbuh\s*cerdas/i.test(settings.site_title)) {
+    settings.site_title = APP_CONFIG.SITE_NAME;
+  }
+  if (settings.site_name && /tumbuh\s*cerdas/i.test(settings.site_name)) {
+    settings.site_name = APP_CONFIG.SITE_NAME;
+  }
 
   return {
     products,
